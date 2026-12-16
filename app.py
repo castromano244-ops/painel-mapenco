@@ -60,16 +60,116 @@ div[data-testid="stDownloadButton"] > button:hover { background-color: #2563EB !
 """, unsafe_allow_html=True)
 
 ESPEC_ESTACOES = {
-    "EP01": {"nome": "EP01 - UFES", "modelo": "MAPENCO / Splinter", "local": "Campus Goiabeiras – UFES, Vitória/ES", "instalacao": "2012-09-13", "bairros": "GOIABEIRAS, MATA DA PRAIA"},
-    "EP02": {"nome": "EP02 - FAESA", "modelo": "MAPENCO / Splinter", "local": "Campus FAESA – Monte Belo, Vitória/ES", "instalacao": "2012-09-13", "bairros": "MONTE BELO, BENTO FERREIRA"},
-    "EP03": {"nome": "EP03 - UIPC", "modelo": "MAPENCO / ESP32", "local": "Unidade Integrada de Proteção Cidadã – Vitória/ES", "instalacao": "2012-09-13", "bairros": "CENTRO, PARQUE MOSCOSO"},
-    "EP04": {"nome": "EP04 - SEMOB", "modelo": "MAPENCO / Splinter", "local": "Sede SEMOB – Vitória/ES", "instalacao": "2012-09-13", "bairros": "ITARARÉ, MARUÍPE"},
-    "EP05": {"nome": "EP05 - HUCAM", "modelo": "MAPENCO / ESP32", "local": "Hospital Universitário Cassiano Antônio Moraes – Vitória/ES", "instalacao": "2012-09-13", "bairros": "MARUÍPE, SANTOS DUMONT"},
-    "EP06": {"nome": "EP06 - PNMVS", "modelo": "MAPENCO / WSLS 1", "local": "Parque Natural Municipal Von Schilgen – Praia do Canto, Vitória/ES", "instalacao": "2012-09-13", "bairros": "ENSEADA DO SUÁ, SANTA LÚCIA"},
-    "EP07": {"nome": "EP07 - CMEIEP", "modelo": "MAPENCO / ESP32", "local": "CMEI Ernestina Pessoa – Vitória/ES", "instalacao": "2012-09-13", "bairros": "SANTO ANTÔNIO, MÁRIO CYPRESTE"},
-    "EP08": {"nome": "EP08 - PNMVM", "modelo": "MAPENCO / ESP32", "local": "Parque Natural Municipal Vale do Mulembá – Vitória/ES", "instalacao": "2012-09-13", "bairros": "JOANA D'ARC, RESISTÊNCIA"},
-    "EP09": {"nome": "EP09 - EMEFMMOD", "modelo": "MAPENCO / ESP32", "local": "EMEF Mauro Braga / Maria Ortiz – Vitória/ES", "instalacao": "2012-09-13", "bairros": "MARIA ORTIZ, JABOUR"},
-    "EP10": {"nome": "EP10 - CMEIJAF", "modelo": "MAPENCO / ESP32", "local": "CMEI Jacyntha Ferreira de Souza Simões – Fradinho, Vitória/ES", "instalacao": "2012-09-13", "bairros": "FRADINHOS, JUCUTUQUARA"},
+    "EP01": {
+        "nome": "EP01 - UFES",
+        "modelo": "Squitter / S1000",
+        "precisao": "0.25 mm",
+        "local": "Campus Goiabeiras - UFES",
+        "instalacao": "2012-09-13",
+        "inicio_op": "2012-09-13",
+        "hora_op": "09:00:00-03",
+        "estado": "EM OPERAÇÃO",
+        "bairros": ["GOIABEIRAS", "MARIA ORTIZ", "SOLON BORGES", "BOA VISTA", "MATA DA PRAIA", "MORADA DE CAMBURI", "JARDIM DA PENHA"],
+    },
+    "EP02": {
+        "nome": "EP02 - FAESA",
+        "modelo": "Squitter / S1000",
+        "precisao": "0.25 mm",
+        "local": "Prédio A - FAESA - São Pedro",
+        "instalacao": "2009-01-06",
+        "inicio_op": "2009-01-06",
+        "hora_op": "09:35:00-03",
+        "estado": "EM OPERAÇÃO",
+        "bairros": ["COMDUSA", "ESTRELINHA", "GRANDE VITÓRIA", "ILHA DAS CAIEIRAS", "SANTOS REIS", "SÃO JOSÉ", "SÃO PEDRO", "UNIVERSITÁRIO"],
+    },
+    "EP03": {
+        "nome": "EP03 - PMV",
+        "modelo": "Squitter / S1000",
+        "precisao": "0.25 mm",
+        "local": "Prefeitura Municipal de Vitória - Bento Ferreira",
+        "instalacao": "2012-09-13",
+        "inicio_op": "2012-09-13",
+        "hora_op": "09:00:00-03",
+        "estado": "EM OPERAÇÃO",
+        "bairros": ["BENTO FERREIRA", "JESUS DE NAZARETH", "MONTE BELO", "ILHA DE SANTA MARIA", "ENSEADA DO SUÁ", "PRAIA DO SUÁ"],
+    },
+    "EP04": {
+        "nome": "EP04 - DEFESA CIVIL",
+        "modelo": "Squitter / S1000",
+        "precisao": "0.25 mm",
+        "local": "Defesa Civil de Vitória - Ilha de Santa Maria",
+        "instalacao": "2012-09-13",
+        "inicio_op": "2012-09-13",
+        "hora_op": "09:00:00-03",
+        "estado": "EM OPERAÇÃO",
+        "bairros": ["ILHA DE SANTA MARIA", "ROMÃO", "FORTE SÃO JOÃO", "CRUZAMENTO", "JUCUTUQUARA", "FRADINHOS"],
+    },
+    "EP05": {
+        "nome": "EP05 - HUCAM",
+        "modelo": "Squitter / S1000",
+        "precisao": "0.25 mm",
+        "local": "Hospital Universitário Cassiano Antonio Moraes - Maruípe",
+        "instalacao": "2012-09-13",
+        "inicio_op": "2012-09-13",
+        "hora_op": "09:00:00-03",
+        "estado": "EM OPERAÇÃO",
+        "bairros": ["MARUÍPE", "SANTA CECÍLIA", "TABUAZEIRO", "SÃO CRISTÓVÃO", "BONFIM", "DA PENHA", "ITARARÉ"],
+    },
+    "EP06": {
+        "nome": "EP06 - EMESCAM",
+        "modelo": "Squitter / S1000",
+        "precisao": "0.25 mm",
+        "local": "EMESCAM - Santa Luíza",
+        "instalacao": "2012-09-13",
+        "inicio_op": "2012-09-13",
+        "hora_op": "09:00:00-03",
+        "estado": "EM OPERAÇÃO",
+        "bairros": ["SANTA LUÍZA", "BARRO VERMELHO", "SANTA LÚCIA", "PRAIA DO CANTO", "SANTA HELENA", "ANDORINHAS"],
+    },
+    "EP07": {
+        "nome": "EP07 - CMEIEP",
+        "modelo": "MAPENCO / V1",
+        "precisao": "0.25 mm",
+        "local": "CMEI Ernestina Pessoa - Moscoso",
+        "instalacao": "2024-07-19",
+        "inicio_op": "2024-07-19",
+        "hora_op": "12:45:04-03",
+        "estado": "EM OPERAÇÃO",
+        "bairros": ["CARATOÍRA", "CENTRO", "DO CABRAL", "DO MOSCOSO", "FONTE GRANDE", "ILHA DO PRÍNCIPE", "PIEDADE", "SANTA CLARA"],
+    },
+    "EP08": {
+        "nome": "EP08 - UMEF",
+        "modelo": "MAPENCO / V1",
+        "precisao": "0.25 mm",
+        "local": "EMEF Álvaro de Castro Mattos - Jardim da Penha",
+        "instalacao": "2024-07-19",
+        "inicio_op": "2024-07-19",
+        "hora_op": "10:00:00-03",
+        "estado": "EM OPERAÇÃO",
+        "bairros": ["JARDIM DA PENHA", "MATA DA PRAIA", "REPÚBLICA", "PONTAL DE CAMBURI"],
+    },
+    "EP09": {
+        "nome": "EP09 - JARDIM CAMBURI",
+        "modelo": "MAPENCO / V1",
+        "precisao": "0.25 mm",
+        "local": "Jardim Camburi - Vitória",
+        "instalacao": "2024-07-19",
+        "inicio_op": "2024-07-19",
+        "hora_op": "10:00:00-03",
+        "estado": "EM OPERAÇÃO",
+        "bairros": ["JARDIM CAMBURI", "PARQUE INDUSTRIAL", "AEROPORTO"],
+    },
+    "EP10": {
+        "nome": "EP10 - CMEIJAF",
+        "modelo": "MAPENCO / V1",
+        "precisao": "0.25 mm",
+        "local": "CMEI Jacyntha Ferreira de Souza Simões - Goiabeiras",
+        "instalacao": "2024-07-19",
+        "inicio_op": "2024-07-19",
+        "hora_op": "10:00:00-03",
+        "estado": "EM OPERAÇÃO",
+        "bairros": ["GOIABEIRAS", "ANTÔNIO HONÓRIO", "SEGURANÇA DO LAR", "JABOUR"],
+    },
 }
 
 ITENS_PADRAO = [
@@ -82,100 +182,300 @@ ITENS_PADRAO = [
     ("Datalogger", "Reset"),
     ("Estrutura e Ferragens", "Verificação de Corrosão"),
     ("Painel Solar", "Limpeza da Superfície"),
+    ("Painel Solar", "Substituição"),
     ("Relógio", "Ajuste"),
     ("Gabinete", "Limpeza"),
+    ("Gabinete", "Substituição"),
 ]
 
-def filtrar_por_data(df: pd.DataFrame, dt_ini: date, dt_fim: date) -> pd.DataFrame:
-    if df.empty:
-        return df
-    col_data = next((c for c in df.columns if "data" in c.lower() or "carimbo" in c.lower()), None)
-    if not col_data:
-        return df
-    datas_parse = pd.to_datetime(df[col_data].astype(str).str.split().str[0], dayfirst=True, errors="coerce").dt.date
-    return df[(datas_parse >= dt_ini) & (datas_parse <= dt_fim)]
-
-def filtrar_por_estacao(df: pd.DataFrame, est_sel: str) -> pd.DataFrame:
-    if df.empty or est_sel == "Todos":
-        return df
-    return df[df.apply(lambda r: est_sel.lower() in " ".join(str(x) for x in r.values).lower(), axis=1)]
-
-def contar_ocorrencias(df: pd.DataFrame, est_cod: str, dt_ini: date, dt_fim: date) -> int:
-    return len(filtrar_por_estacao(filtrar_por_data(df, dt_ini, dt_fim), est_cod))
-
-def gerar_docx_geral(est_sel, df_resp, df_fotos, df_par, df_atr, dt_ini, dt_fim, incluir_sem_ativ):
-    doc = Document()
-    p_tit = doc.add_paragraph()
-    p_tit.alignment = WD_ALIGN_PARAGRAPH.CENTER
-    p_tit.add_run("RELATÓRIO GERAL DE MANUTENÇÃO E OPERAÇÃO — MAPENCO\n").bold = True
-    p_tit.add_run(f"PERÍODO: {dt_ini.strftime('%d/%m/%Y')} A {dt_fim.strftime('%d/%m/%Y')}\n")
-    tot_par = len(filtrar_por_estacao(filtrar_por_data(df_par, dt_ini, dt_fim), est_sel))
-    tot_atr = len(filtrar_por_estacao(filtrar_por_data(df_atr, dt_ini, dt_fim), est_sel))
-    p_tit.add_run(f"Total Geral no Período: {tot_par} parada(s) | {tot_atr} atraso(s)").bold = True
-
-    codigos = list(ESPEC_ESTACOES.keys()) if est_sel == "Todos" else [est_sel]
-    alguma = False
-    for cod in codigos:
-        info = ESPEC_ESTACOES[cod]
-        df_r_per = filtrar_por_estacao(filtrar_por_data(df_resp, dt_ini, dt_fim), cod)
-        q_p = contar_ocorrencias(df_par, cod, dt_ini, dt_fim)
-        q_a = contar_ocorrencias(df_atr, cod, dt_ini, dt_fim)
-        tem_at = (not df_r_per.empty) or (q_p > 0) or (q_a > 0)
-        if not tem_at and not incluir_sem_ativ:
-            continue
-        alguma = True
-        doc.add_heading(f"Estação {info['nome']}", level=1)
-        specs = [("Marca / Modelo", info["modelo"]), ("Precisão", "0.25 mm"), ("Localização", info["local"]), ("Data de Instalação", info["instalacao"]), ("Estado", "EM OPERAÇÃO")]
-        t_spec = doc.add_table(rows=len(specs), cols=2)
-        t_spec.style = "Table Grid"
-        for i, (k, v) in enumerate(specs):
-            t_spec.rows[i].cells[0].text = k
-            t_spec.rows[i].cells[1].text = v
-        doc.add_paragraph(f"\nBairros monitorados: {info['bairros']}")
-        doc.add_paragraph(f"Resumo no Período: {q_p} parada(s) | {q_a} atraso(s)").runs[0].bold = True
-        if not tem_at:
-            doc.add_paragraph("Sem atividade registrada no período.").runs[0].italic = True
-            doc.add_page_break()
-            continue
-        t_man = doc.add_table(rows=1, cols=3)
-        t_man.style = "Table Grid"
-        t_man.rows[0].cells[0].text, t_man.rows[0].cells[1].text, t_man.rows[0].cells[2].text = "Item", "Manutenção", "Data"
-        for item, acao in ITENS_PADRAO:
-            datas_enc = [f"{r.get('Data', '')} {r.get('Hora', '')}".strip() for _, r in df_r_per.iterrows() if acao.lower() in " ".join(str(x) for x in r.values).lower()]
-            rc = t_man.add_row().cells
-            rc[0].text, rc[1].text, rc[2].text = item, acao, ("\n".join(datas_enc) if datas_enc else "-")
-        if not df_r_per.empty:
-            doc.add_paragraph("\nObservações").runs[0].bold = True
-            for _, r in df_r_per.iterrows():
-                p = doc.add_paragraph()
-                p.add_run(f"{r.get('Data', '')} {r.get('Hora', '')}\n".strip()).bold = True
-                p.add_run(str(r.get("Observações", r.get("Observacoes", "-"))))
-                links = [u.strip() for val in r.values if isinstance(val, str) and "drive.google.com" in val for u in val.split(",") if "drive.google.com" in u]
-                for link in dict.fromkeys(links):
-                    img_buf = baixar_imagem_drive(link)
-                    if img_buf:
-                        doc.add_paragraph().add_run().add_picture(img_buf, width=Inches(3.2))
-        doc.add_page_break()
-    if not alguma:
-        doc.add_paragraph("Nenhuma estação apresentou atividade no período selecionado.")
-    buf = io.BytesIO()
-    doc.save(buf)
-    buf.seek(0)
-    return buf
+def _agora_br() -> datetime:
+    return datetime.utcnow() - timedelta(hours=3)
 
 def _col_estacao(df: pd.DataFrame) -> str:
     return next((c for c in df.columns if "estac" in c.lower() or "estaç" in c.lower()), df.columns[0])
 
+def _parse_data_flex(serie: pd.Series) -> pd.Series:
+    s_clean = serie.astype(str).str.strip().str.split().str[0]
+    dt1 = pd.to_datetime(s_clean, format="%d/%m/%Y", errors="coerce")
+    mask_na = dt1.isna()
+    if mask_na.any():
+        dt2 = pd.to_datetime(s_clean[mask_na], dayfirst=True, errors="coerce")
+        dt1 = dt1.fillna(dt2)
+    return dt1
+
+def filtrar_por_data(df: pd.DataFrame, dt_ini, dt_fim) -> pd.DataFrame:
+    if df is None or df.empty:
+        return pd.DataFrame() if df is None else df
+    cols_cand = [c for c in df.columns if "data" in c.lower() and "carimbo" not in c.lower()]
+    if not cols_cand:
+        cols_cand = [c for c in df.columns if "data" in c.lower() or "carimbo" in c.lower()]
+    if not cols_cand:
+        return df
+    for col in cols_cand:
+        dt_ser = _parse_data_flex(df[col])
+        if dt_ser.notna().sum() > 0:
+            mask = (dt_ser.dt.date >= dt_ini) & (dt_ser.dt.date <= dt_fim)
+            return df[mask].copy()
+    return df
+
+def filtrar_por_estacao(df: pd.DataFrame, est_sel: str) -> pd.DataFrame:
+    if df is None or df.empty or est_sel == "Todos":
+        return pd.DataFrame() if df is None else df
+    col_e = _col_estacao(df)
+    cod = est_sel.split("-")[0].strip().upper()
+    return df[df[col_e].astype(str).str.upper().str.contains(cod, na=False)].copy()
+
+def contar_ocorrencias(df: pd.DataFrame, cod_est: str, dt_ini, dt_fim) -> int:
+    return len(filtrar_por_estacao(filtrar_por_data(df, dt_ini, dt_fim), cod_est))
+
 def _ordenar_cronologico(df: pd.DataFrame) -> pd.DataFrame:
-    if df.empty:
+    if df is None or df.empty:
         return df
-    col_dt = next((c for c in df.columns if "data" in c.lower() and "carimbo" not in c.lower()), None)
-    if not col_dt:
-        col_dt = next((c for c in df.columns if "data" in c.lower() or "carimbo" in c.lower()), None)
-    if not col_dt:
+    cols_cand = [c for c in df.columns if "data" in c.lower() and "carimbo" not in c.lower()]
+    if not cols_cand:
+        cols_cand = [c for c in df.columns if "data" in c.lower() or "carimbo" in c.lower()]
+    if not cols_cand:
         return df
-    dt_aux = pd.to_datetime(df[col_dt].astype(str).str.split().str[0], dayfirst=True, errors="coerce")
+    dt_aux = _parse_data_flex(df[cols_cand[0]])
     return df.assign(_dt_ord=dt_aux).sort_values("_dt_ord", na_position="last").drop(columns=["_dt_ord"])
+
+def _obter_espec_dinamica(cod: str) -> dict:
+    base = dict(ESPEC_ESTACOES.get(cod, {}))
+    try:
+        df_ctrl = load_sheet_tab("Controle_Estacoes")
+        if df_ctrl is not None and not df_ctrl.empty:
+            col_e = _col_estacao(df_ctrl)
+            sub = df_ctrl[df_ctrl[col_e].astype(str).str.upper().str.contains(cod, na=False)]
+            if not sub.empty:
+                r = sub.iloc[0]
+                for c in df_ctrl.columns:
+                    cl = c.lower()
+                    val = str(r[c]).strip()
+                    if not val or val.lower() in ("nan", "none", "-"):
+                        continue
+                    if "marca" in cl or "modelo" in cl:
+                        base["modelo"] = val
+                    elif "precis" in cl:
+                        base["precisao"] = val
+                    elif "local" in cl or "endere" in cl:
+                        base["local"] = val
+                    elif "instala" in cl:
+                        base["instalacao"] = val
+                    elif "data" in cl and ("início" in cl or "inicio" in cl or "opera" in cl):
+                        base["inicio_op"] = val
+                    elif "hora" in cl and ("início" in cl or "inicio" in cl or "opera" in cl):
+                        base["hora_op"] = val
+                    elif "estado" in cl or "status" in cl:
+                        base["estado"] = val
+                    elif "bairro" in cl:
+                        b_list = [b.strip().upper() for b in re.split(r"[,;\n]+", val) if b.strip()]
+                        if b_list:
+                            base["bairros"] = b_list
+    except Exception:
+        pass
+    return base
+
+def _extrair_drive_bytes(url: str):
+    if not url or "http" not in str(url):
+        return None
+    m = re.search(r"(?:id=|/d/)([a-zA-Z0-9_-]{20,})", str(url))
+    if not m:
+        return None
+    fid = m.group(1)
+    dl_url = f"https://drive.google.com/uc?export=download&id={fid}"
+    try:
+        resp = requests.get(dl_url, timeout=12)
+        if resp.status_code == 200 and resp.headers.get("Content-Type", "").startswith("image"):
+            return io.BytesIO(resp.content)
+    except Exception:
+        pass
+    return None
+
+def _coletar_dados_estacao(df_r_per: pd.DataFrame):
+    datas_itens = {it: [] for it in ITENS_PADRAO}
+    observacoes = []
+    fotos = []
+    if df_r_per is None or df_r_per.empty:
+        return datas_itens, observacoes, fotos
+
+    df_ord = _ordenar_cronologico(df_r_per)
+    for _, r in df_ord.iterrows():
+        dt_str = ""
+        for c in df_ord.columns:
+            if "data" in c.lower() or "carimbo" in c.lower():
+                v = str(r[c]).strip()
+                if v and v.lower() not in ("nan", "none"):
+                    dt_str = v.replace(" ", "\t")
+                    break
+        dt_obs = dt_str.replace("\t", "    ")
+
+        row_txt = " | ".join(str(v) for v in r.values if str(v).lower() not in ("nan", "none"))
+        row_low = row_txt.lower()
+
+        # Mapeia cada um dos 13 itens padrão a partir das colunas ou texto da linha
+        for item_grp, sub_acao in ITENS_PADRAO:
+            matched = False
+            for c in df_ord.columns:
+                cl = c.lower()
+                val_c = str(r[c]).lower()
+                if not val_c or val_c in ("nan", "none", "não", "nao", "-"):
+                    continue
+                if item_grp.lower().split()[0] in cl or item_grp.lower().split()[0] in val_c:
+                    if sub_acao == "Limpeza do Funil, Filtros e da Báscula" and ("limpeza" in val_c or "funil" in val_c or "báscula" in val_c or "bascula" in val_c):
+                        matched = True
+                    elif sub_acao == "Aferição" and "aferi" in val_c and "datalogger" not in cl:
+                        matched = True
+                    elif sub_acao == "Recalibração" and "recalibra" in val_c and "datalogger" not in cl:
+                        matched = True
+                    elif sub_acao == "Regeneração ou Substituição" and ("sílica" in cl or "silica" in cl or "sílica" in val_c or "silica" in val_c):
+                        matched = True
+                    elif sub_acao == "Substituição" and item_grp == "Bateria" and ("bateria" in cl or "bateria" in val_c) and ("substitui" in val_c or "troca" in val_c or val_c in ("sim", "ok", "x")):
+                        matched = True
+                    elif sub_acao == "Aferição e/ou Recalibração" and item_grp == "Datalogger" and ("aferi" in val_c or "recalibra" in val_c):
+                        matched = True
+                    elif sub_acao == "Reset" and item_grp == "Datalogger" and ("reset" in val_c or "reinic" in val_c):
+                        matched = True
+                    elif sub_acao == "Verificação de Corrosão" and ("estrutura" in cl or "ferrag" in cl or "corros" in val_c):
+                        matched = True
+                    elif sub_acao == "Limpeza da Superfície" and item_grp == "Painel Solar" and ("painel" in cl or "solar" in cl or "placa" in val_c) and "limpeza" in val_c:
+                        matched = True
+                    elif sub_acao == "Substituição" and item_grp == "Painel Solar" and ("painel" in cl or "solar" in cl or "placa" in val_c) and ("substitui" in val_c or "troca" in val_c or "instala" in val_c):
+                        matched = True
+                    elif sub_acao == "Ajuste" and item_grp == "Relógio" and ("relógio" in cl or "relogio" in cl or "ajuste" in val_c):
+                        matched = True
+                    elif sub_acao == "Limpeza" and item_grp == "Gabinete" and ("gabinete" in cl or "caixa" in cl) and "limpeza" in val_c:
+                        matched = True
+                    elif sub_acao == "Substituição" and item_grp == "Gabinete" and ("gabinete" in cl or "caixa" in cl or "gabinete" in val_c or "caixa" in val_c) and ("substitui" in val_c or "troca" in val_c):
+                        matched = True
+            if matched and dt_str and dt_str not in datas_itens[(item_grp, sub_acao)]:
+                datas_itens[(item_grp, sub_acao)].append(dt_str)
+
+        # Coleta Observações e Links de Fotos
+        for c in df_ord.columns:
+            cl = c.lower()
+            val = str(r[c]).strip()
+            if not val or val.lower() in ("nan", "none", "-"):
+                continue
+            if "observa" in cl or "descri" in cl or "relato" in cl or "servi" in cl:
+                if len(val) > 8 and "http" not in val:
+                    observacoes.append((dt_obs, val))
+            if "http" in val and ("drive.google" in val or "foto" in cl or "imagem" in cl or "arquivo" in cl):
+                for u in re.split(r"[,;\s]+", val):
+                    if "http" in u:
+                        fotos.append((dt_obs, u.strip()))
+
+    return datas_itens, observacoes, fotos
+
+def gerar_docx_geral(est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim, incluir_sem_ativ):
+    doc = Document()
+    codigos = list(ESPEC_ESTACOES.keys()) if est_sel == "Todos" else [est_sel.split("-")[0].strip()]
+    primeiro = True
+
+    for cod in codigos:
+        info = _obter_espec_dinamica(cod)
+        df_r_per = filtrar_por_estacao(filtrar_por_data(df_resp, dt_ini, dt_fim), cod)
+        qp = contar_ocorrencias(df_par, cod, dt_ini, dt_fim)
+        qa = contar_ocorrencias(df_atr, cod, dt_ini, dt_fim)
+        if df_r_per.empty and qp == 0 and qa == 0 and not incluir_sem_ativ:
+            continue
+
+        if not primeiro:
+            doc.add_page_break()
+        primeiro = False
+
+        h = doc.add_heading(f"Estação {info.get('nome', cod)}", level=1)
+        p_sub = doc.add_paragraph()
+        p_sub.add_run("Especificação:").bold = True
+
+        # Tabela de Especificação Técnica (2 colunas)
+        espec_rows = [
+            ("Marca / Modelo", info.get("modelo", "-")),
+            ("Precisão", info.get("precisao", "0.25 mm")),
+            ("Localização", info.get("local", "-")),
+            ("Data de Instalação", info.get("instalacao", "-")),
+            ("Data de Início da Operação", info.get("inicio_op", "-")),
+            ("Hora de Início da Operação", info.get("hora_op", "-")),
+            ("Estado", info.get("estado", "EM OPERAÇÃO")),
+        ]
+        t_esp = doc.add_table(rows=len(espec_rows), cols=2)
+        t_esp.style = "Table Grid"
+        for idx, (k, v) in enumerate(espec_rows):
+            t_esp.rows[idx].cells[0].text = k
+            t_esp.rows[idx].cells[1].text = str(v)
+
+        p_b = doc.add_paragraph()
+        p_b.add_run("\nBairros monitorados:").bold = True
+        for b in info.get("bairros", []):
+            pb_item = doc.add_paragraph(b)
+            pb_item.paragraph_format.space_after = Pt(1)
+
+        p_m = doc.add_paragraph()
+        p_m.add_run("\nManutenções").bold = True
+
+        datas_itens, observacoes, fotos = _coletar_dados_estacao(df_r_per)
+
+        # Tabela única: Cabeçalho + 13 itens + Observações + Fotos
+        t_man = doc.add_table(rows=1, cols=3)
+        t_man.style = "Table Grid"
+        hdr = t_man.rows[0].cells
+        hdr[0].text = "Item"
+        hdr[1].text = "Manutenção"
+        hdr[2].text = "Data"
+
+        for item_grp, sub_acao in ITENS_PADRAO:
+            row_c = t_man.add_row().cells
+            row_c[0].text = item_grp
+            row_c[1].text = sub_acao
+            dts = datas_itens.get((item_grp, sub_acao), [])
+            row_c[2].text = "".join(dts) if dts else "-"
+
+        # Mescla verticalmente células repetidas na coluna 0 (linhas 1 a 13)
+        i_start = 1
+        while i_start <= len(ITENS_PADRAO):
+            grp_atual = ITENS_PADRAO[i_start - 1][0]
+            i_end = i_start
+            while i_end + 1 <= len(ITENS_PADRAO) and ITENS_PADRAO[i_end][0] == grp_atual:
+                i_end += 1
+            if i_end > i_start:
+                cell_top = t_man.rows[i_start].cells[0]
+                for k in range(i_start + 1, i_end + 1):
+                    t_man.rows[k].cells[0].text = ""
+                    cell_top.merge(t_man.rows[k].cells[0])
+                cell_top.text = grp_atual
+            i_start = i_end + 1
+
+        # Linha de Observações (colunas 1 e 2 mescladas)
+        obs_cells = t_man.add_row().cells
+        obs_cells[0].text = "Observações"
+        obs_cells[1].merge(obs_cells[2])
+        if observacoes:
+            blocos_obs = [f"{dt}\n{txt}" if dt else txt for dt, txt in observacoes]
+            obs_cells[1].text = "\n".join(blocos_obs)
+        else:
+            obs_cells[1].text = "Sem observações registradas no período."
+
+        # Linhas de Fotos (se existirem)
+        if fotos:
+            p_fotos_row = t_man.add_row().cells
+            p_fotos_row[0].text = "Registro Fotográfico"
+            p_fotos_row[1].merge(p_fotos_row[2])
+            p_run = p_fotos_row[1].paragraphs[0]
+            inseriu_img = False
+            for dt_f, url_f in fotos:
+                img_io = _extrair_drive_bytes(url_f)
+                if img_io:
+                    if dt_f:
+                        p_run.add_run(f"{dt_f}\n")
+                    p_run.add_run().add_picture(img_io, width=Inches(3.2))
+                    p_run.add_run("\n")
+                    inseriu_img = True
+            if not inseriu_img:
+                p_fotos_row[1].text = "\n".join(u for _, u in fotos)
+
+    buf = io.BytesIO()
+    doc.save(buf)
+    buf.seek(0)
+    return buf
 
 def _extrair_linha_evento(r: pd.Series, tipo: str) -> list:
     if tipo == "parada":
@@ -233,7 +533,7 @@ def gerar_docx_lista(titulo, est_sel, df_alvo, df_outro, dt_ini, dt_fim, tipo):
     return buf
 
 def limpar_latin1(txt: str) -> str:
-    s_txt = str(txt).replace("—", "-").replace("–", "-").replace("•", "-")
+    s_txt = str(txt).replace("—", "-").replace("–", "-").replace("•", "-").replace("\t", " ")
     return s_txt.encode("latin-1", "replace").decode("latin-1")
 
 class PDFOficial(FPDF):
@@ -255,7 +555,7 @@ class PDFOficial(FPDF):
         self.line(10, self.get_y(), 200, self.get_y())
         self.set_font("Helvetica", "I", 8)
         self.set_text_color(100, 116, 139)
-        emissao = datetime.now().strftime("%d/%m/%Y às %H:%M")
+        emissao = _agora_br().strftime("%d/%m/%Y às %H:%M")
         self.cell(120, 8, limpar_latin1(f"Documento gerado oficialmente pelo Sistema MAPENCO em {emissao}"), align="L")
         self.cell(70, 8, limpar_latin1(f"Página {self.page_no()}/{{nb}}"), align="R")
 
@@ -266,7 +566,7 @@ def gerar_pdf_simples(tipo_rel, est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim
     pdf.add_page()
 
     per_txt = f"{dt_ini.strftime('%d/%m/%Y')} a {dt_fim.strftime('%d/%m/%Y')}"
-    escopo_txt = "Todas as Estações (EP01 a EP10)" if est_sel == "Todos" else ESPEC_ESTACOES.get(est_sel, {}).get("nome", est_sel)
+    escopo_txt = "Todas as Estações (EP01 a EP10)" if est_sel == "Todos" else _obter_espec_dinamica(est_sel.split("-")[0].strip()).get("nome", est_sel)
     tot_p = len(filtrar_por_estacao(filtrar_por_data(df_par, dt_ini, dt_fim), est_sel))
     tot_a = len(filtrar_por_estacao(filtrar_por_data(df_atr, dt_ini, dt_fim), est_sel))
 
@@ -281,39 +581,93 @@ def gerar_pdf_simples(tipo_rel, est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim
     pdf.cell(0, 7, limpar_latin1(f"  Período de Referência: {per_txt}   |   Escopo: {escopo_txt}"), border=1, new_x="LMARGIN", new_y="NEXT", fill=True)
     pdf.set_font("Helvetica", "B", 9.5)
     pdf.cell(0, 7, limpar_latin1(f"  Indicadores Consolidados: {tot_p} Parada(s) Registrada(s)   |   {tot_a} Atraso(s) de Transmissão"), border=1, new_x="LMARGIN", new_y="NEXT", fill=True)
-    pdf.ln(6)
+    pdf.ln(5)
 
     if tipo_rel == "Relatório Geral":
-        codigos = list(ESPEC_ESTACOES.keys()) if est_sel == "Todos" else [est_sel]
-        widths = [48, 62, 24, 24, 32]
-        headers = ["Estação", "Localização", "Paradas", "Atrasos", "Manutenções"]
-        pdf.set_fill_color(30, 58, 138)
-        pdf.set_text_color(255, 255, 255)
-        pdf.set_font("Helvetica", "B", 9)
-        for w, h in zip(widths, headers):
-            pdf.cell(w, 7, limpar_latin1(h), border=1, align="C", fill=True)
-        pdf.ln()
-
-        pdf.set_font("Helvetica", "", 8.5)
-        pdf.set_text_color(15, 23, 42)
-        fill = False
+        codigos = list(ESPEC_ESTACOES.keys()) if est_sel == "Todos" else [est_sel.split("-")[0].strip()]
         exibiu = False
         for cod in codigos:
-            info = ESPEC_ESTACOES[cod]
+            info = _obter_espec_dinamica(cod)
             df_r_per = filtrar_por_estacao(filtrar_por_data(df_resp, dt_ini, dt_fim), cod)
             qp = contar_ocorrencias(df_par, cod, dt_ini, dt_fim)
             qa = contar_ocorrencias(df_atr, cod, dt_ini, dt_fim)
             if df_r_per.empty and qp == 0 and qa == 0 and not incluir_sem_ativ:
                 continue
+            if exibiu:
+                pdf.add_page()
             exibiu = True
-            pdf.set_fill_color(*(248, 250, 252) if fill else (255, 255, 255))
-            local_curto = info["local"].split("–")[0].strip()
-            vals = [info["nome"], local_curto[:34], str(qp), str(qa), f"{len(df_r_per)} visita(s)"]
-            aligns = ["L", "L", "C", "C", "C"]
-            for w, v, al in zip(widths, vals, aligns):
-                pdf.cell(w, 6.5, limpar_latin1(v), border=1, align=al, fill=True)
-            pdf.ln()
-            fill = not fill
+
+            # Título da Estação
+            pdf.set_fill_color(30, 58, 138)
+            pdf.set_text_color(255, 255, 255)
+            pdf.set_font("Helvetica", "B", 11)
+            pdf.cell(0, 8, limpar_latin1(f"  Estação {info.get('nome', cod)}   (Paradas: {qp} | Atrasos: {qa} | Visitas: {len(df_r_per)})"), border=1, new_x="LMARGIN", new_y="NEXT", fill=True)
+
+            # Bloco Especificação Técnica
+            pdf.set_text_color(13, 31, 66)
+            pdf.set_font("Helvetica", "B", 9.5)
+            pdf.cell(0, 6.5, limpar_latin1("Especificação Técnica:"), new_x="LMARGIN", new_y="NEXT")
+
+            espec_rows = [
+                ("Marca / Modelo", info.get("modelo", "-")),
+                ("Precisão", info.get("precisao", "0.25 mm")),
+                ("Localização", info.get("local", "-")),
+                ("Data de Instalação", info.get("instalacao", "-")),
+                ("Data de Início da Operação", info.get("inicio_op", "-")),
+                ("Hora de Início da Operação", info.get("hora_op", "-")),
+                ("Estado", info.get("estado", "EM OPERAÇÃO")),
+                ("Bairros monitorados", ", ".join(info.get("bairros", [])) or "-"),
+            ]
+            for k, v in espec_rows:
+                pdf.set_font("Helvetica", "B", 8.5)
+                pdf.set_fill_color(248, 250, 252)
+                pdf.set_text_color(30, 41, 59)
+                pdf.cell(58, 6, limpar_latin1(f" {k}"), border=1, fill=True)
+                pdf.set_font("Helvetica", "", 8.5)
+                pdf.set_fill_color(255, 255, 255)
+                pdf.cell(132, 6, limpar_latin1(f" {v}"), border=1, new_x="LMARGIN", new_y="NEXT", fill=True)
+
+            pdf.ln(3)
+            pdf.set_font("Helvetica", "B", 9.5)
+            pdf.set_text_color(13, 31, 66)
+            pdf.cell(0, 6.5, limpar_latin1("Checklist de Manutenções Preventivas e Corretivas:"), new_x="LMARGIN", new_y="NEXT")
+
+            # Cabeçalho Checklist (13 itens)
+            pdf.set_fill_color(30, 58, 138)
+            pdf.set_text_color(255, 255, 255)
+            pdf.set_font("Helvetica", "B", 8.5)
+            pdf.cell(48, 6.5, limpar_latin1("Item"), border=1, align="C", fill=True)
+            pdf.cell(77, 6.5, limpar_latin1("Manutenção"), border=1, align="C", fill=True)
+            pdf.cell(65, 6.5, limpar_latin1("Data / Hora"), border=1, align="C", new_x="LMARGIN", new_y="NEXT", fill=True)
+
+            datas_itens, observacoes, _ = _coletar_dados_estacao(df_r_per)
+            pdf.set_text_color(15, 23, 42)
+            fill = False
+            for item_grp, sub_acao in ITENS_PADRAO:
+                pdf.set_fill_color(*(248, 250, 252) if fill else (255, 255, 255))
+                dts = datas_itens.get((item_grp, sub_acao), [])
+                dt_txt = " | ".join(d.replace("\t", " ") for d in dts) if dts else "-"
+                pdf.set_font("Helvetica", "B", 8)
+                pdf.cell(48, 5.8, limpar_latin1(f" {item_grp}"), border=1, fill=True)
+                pdf.set_font("Helvetica", "", 8)
+                pdf.cell(77, 5.8, limpar_latin1(f" {sub_acao}"), border=1, fill=True)
+                pdf.cell(65, 5.8, limpar_latin1(dt_txt), border=1, align="C", new_x="LMARGIN", new_y="NEXT", fill=True)
+                fill = not fill
+
+            # Observações
+            pdf.ln(3)
+            pdf.set_fill_color(226, 232, 240)
+            pdf.set_text_color(13, 31, 66)
+            pdf.set_font("Helvetica", "B", 9)
+            pdf.cell(0, 6.5, limpar_latin1(" Observações Técnicas da Visita"), border=1, new_x="LMARGIN", new_y="NEXT", fill=True)
+            pdf.set_font("Helvetica", "", 8.5)
+            pdf.set_text_color(15, 23, 42)
+            if observacoes:
+                txt_obs = "\n".join(f"[{dt}] {txt}" if dt else txt for dt, txt in observacoes)
+            else:
+                txt_obs = "Sem observações técnicas registradas no período."
+            pdf.multi_cell(190, 5.2, limpar_latin1(txt_obs), border=1)
+
         if not exibiu:
             pdf.cell(0, 8, limpar_latin1("Nenhuma estação apresentou atividade no período selecionado."), border=1, new_x="LMARGIN", new_y="NEXT", align="C")
     else:
