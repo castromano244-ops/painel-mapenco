@@ -196,9 +196,10 @@ def _agora_br() -> datetime:
 def _col_estacao(df: pd.DataFrame) -> str:
     return next((c for c in df.columns if "estac" in c.lower() or "estaç" in c.lower()), df.columns[0])
 
-def _parse_data_flex(serie: pd.Series) -> pd.Series:
+def _parse_data_flex(serie) -> pd.Series:
+    if isinstance(serie, pd.DataFrame):
+        serie = serie.iloc[:, 0]
     s_clean = serie.astype(str).str.strip().str.split().str[0]
-    # Tenta ISO (YYYY-MM-DD) primeiro para evitar inversao de mes/dia, depois BR (DD/MM/YYYY)
     dt_iso = pd.to_datetime(s_clean, format="%Y-%m-%d", errors="coerce")
     dt_br = pd.to_datetime(s_clean, format="%d/%m/%Y", errors="coerce")
     dt_gen = pd.to_datetime(s_clean, dayfirst=True, errors="coerce")
@@ -443,7 +444,6 @@ def gerar_docx_geral(est_sel, df_resp, df_fotos, df_par, df_atr, dt_ini, dt_fim,
         p_m.add_run("\nManutenções").bold = True
 
         datas_itens, observacoes, _ = _coletar_dados_estacao(df_r_per)
-        fotos_pdf = _coletar_fotos_df(df_fotos, cod, dt_ini, dt_fim)
         fotos = _coletar_fotos_df(df_fotos, cod, dt_ini, dt_fim)
 
         # Tabela única: Cabeçalho + 13 itens + Observações + Fotos
