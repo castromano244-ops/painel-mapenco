@@ -1,3 +1,4 @@
+from docx.shared import Pt, Inches
 import io
 import re
 from datetime import date, datetime
