@@ -436,7 +436,7 @@ def gerar_docx_geral(est_sel, df_resp, df_fotos, df_par, df_atr, dt_ini, dt_fim,
         p_m.add_run("\nManutenções").bold = True
 
         datas_itens, observacoes, _ = _coletar_dados_estacao(df_r_per)
-            fotos_pdf = _coletar_fotos_df(df_fotos, cod, dt_ini, dt_fim)
+        fotos_pdf = _coletar_fotos_df(df_fotos, cod, dt_ini, dt_fim)
         fotos = _coletar_fotos_df(df_fotos, cod, dt_ini, dt_fim)
 
         # Tabela única: Cabeçalho + 13 itens + Observações + Fotos
