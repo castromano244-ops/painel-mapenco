@@ -208,16 +208,16 @@ def _parse_data_flex(serie: pd.Series) -> pd.Series:
 def filtrar_por_data(df: pd.DataFrame, dt_ini, dt_fim) -> pd.DataFrame:
     if df is None or df.empty:
         return pd.DataFrame() if df is None else df
-    cols_cand = [c for c in df.columns if "data" in c.lower() and "carimbo" not in c.lower()]
-    if not cols_cand:
-        cols_cand = [c for c in df.columns if "data" in c.lower() or "carimbo" in c.lower()]
-    if not cols_cand:
-        return df
-    for col in cols_cand:
+    # Prioriza data da manutencao/visita, mas se estiver vazia na linha usa o Carimbo de data/hora
+    cols_vis = [c for c in df.columns if "data" in c.lower() and "carimbo" not in c.lower()]
+    cols_car = [c for c in df.columns if "carimbo" in c.lower()]
+    dt_final = pd.Series(pd.NaT, index=df.index)
+    for col in cols_vis + cols_car:
         dt_ser = _parse_data_flex(df[col])
-        if dt_ser.notna().sum() > 0:
-            mask = (dt_ser.dt.date >= dt_ini) & (dt_ser.dt.date <= dt_fim)
-            return df[mask].copy()
+        dt_final = dt_final.fillna(dt_ser)
+    if dt_final.notna().sum() > 0:
+        mask = (dt_final.dt.date >= dt_ini) & (dt_final.dt.date <= dt_fim)
+        return df[mask].copy()
     return df
 
 def filtrar_por_estacao(df: pd.DataFrame, est_sel: str) -> pd.DataFrame:
@@ -253,7 +253,7 @@ def _obter_espec_dinamica(cod: str) -> dict:
                 for c in df_ctrl.columns:
                     cl = c.lower()
                     val = str(r[c]).strip()
-                    if not val or val.lower() in ("nan", "none", "-"):
+                    if not val or val.lower() in ("nan", "none", "-", "sem registro"):
                         continue
                     if "marca" in cl or "modelo" in cl:
                         base["modelo"] = val
@@ -377,7 +377,7 @@ def _coletar_dados_estacao(df_r_per: pd.DataFrame):
         for c in df_ord.columns:
             cl = c.lower()
             val = str(r[c]).strip()
-            if not val or val.lower() in ("nan", "none", "-"):
+            if not val or val.lower() in ("nan", "none", "-", "sem registro"):
                 continue
             if "observa" in cl or "descri" in cl or "relato" in cl or "servi" in cl:
                 if len(val) > 8 and "http" not in val:
