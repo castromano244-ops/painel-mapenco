@@ -306,10 +306,7 @@ def gerar_pdf_simples(tipo_rel, est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim
             if df_r_per.empty and qp == 0 and qa == 0 and not incluir_sem_ativ:
                 continue
             exibiu = True
-            if fill:
-                pdf.set_fill_color(248, 250, 252)
-            else:
-                pdf.set_fill_color(255, 255, 255)
+            pdf.set_fill_color(*(248, 250, 252) if fill else (255, 255, 255))
             local_curto = info["local"].split("–")[0].strip()
             vals = [info["nome"], local_curto[:34], str(qp), str(qa), f"{len(df_r_per)} visita(s)"]
             aligns = ["L", "L", "C", "C", "C"]
@@ -350,10 +347,7 @@ def gerar_pdf_simples(tipo_rel, est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim
                 pdf.set_text_color(15, 23, 42)
                 fill = False
                 for idx, (_, r) in enumerate(grupo.iterrows(), start=1):
-                    if fill:
-                pdf.set_fill_color(248, 250, 252)
-            else:
-                pdf.set_fill_color(255, 255, 255)
+                    pdf.set_fill_color(*(248, 250, 252) if fill else (255, 255, 255))
                     vals_ev = _extrair_linha_evento(r, tipo_ev)
                     row_cells = [str(idx)] + vals_ev[1:6]
                     for w, v in zip(widths, row_cells):
