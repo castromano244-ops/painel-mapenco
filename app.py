@@ -293,6 +293,27 @@ def _extrair_drive_bytes(url: str):
         pass
     return None
 
+def _coletar_fotos_df(df_f: pd.DataFrame, cod: str, dt_ini, dt_fim) -> list:
+    res = []
+    if df_f is None or df_f.empty:
+        return res
+    df_sub = _ordenar_cronologico(filtrar_por_estacao(filtrar_por_data(df_f, dt_ini, dt_fim), cod))
+    for _, r in df_sub.iterrows():
+        dt_obs = ""
+        for c in df_sub.columns:
+            if "data" in c.lower() or "carimbo" in c.lower():
+                v = str(r[c]).strip()
+                if v and v.lower() not in ("nan", "none"):
+                    dt_obs = v
+                    break
+        for c in df_sub.columns:
+            val = str(r[c]).strip()
+            if "http" in val:
+                for u in re.split(r"[,;\s]+", val):
+                    if "http" in u:
+                        res.append((dt_obs, u.strip()))
+    return res
+
 def _coletar_dados_estacao(df_r_per: pd.DataFrame):
     datas_itens = {it: [] for it in ITENS_PADRAO}
     observacoes = []
@@ -414,7 +435,9 @@ def gerar_docx_geral(est_sel, df_resp, df_fotos, df_par, df_atr, dt_ini, dt_fim,
         p_m = doc.add_paragraph()
         p_m.add_run("\nManutenções").bold = True
 
-        datas_itens, observacoes, fotos = _coletar_dados_estacao(df_r_per)
+        datas_itens, observacoes, _ = _coletar_dados_estacao(df_r_per)
+            fotos_pdf = _coletar_fotos_df(df_fotos, cod, dt_ini, dt_fim)
+        fotos = _coletar_fotos_df(df_fotos, cod, dt_ini, dt_fim)
 
         # Tabela única: Cabeçalho + 13 itens + Observações + Fotos
         t_man = doc.add_table(rows=1, cols=3)
@@ -561,7 +584,7 @@ class PDFOficial(FPDF):
         self.cell(120, 8, limpar_latin1(f"Documento gerado oficialmente pelo Sistema MAPENCO em {emissao}"), align="L")
         self.cell(70, 8, limpar_latin1(f"Página {self.page_no()}/{{nb}}"), align="R")
 
-def gerar_pdf_simples(tipo_rel, est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim, incluir_sem_ativ):
+def gerar_pdf_simples(tipo_rel, est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim, incluir_sem_ativ, df_fotos=None):
     pdf = PDFOficial(orientation="P", unit="mm", format="A4")
     pdf.alias_nb_pages()
     pdf.set_auto_page_break(auto=True, margin=20)
@@ -643,6 +666,7 @@ def gerar_pdf_simples(tipo_rel, est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim
             pdf.cell(65, 6.5, limpar_latin1("Data / Hora"), border=1, align="C", new_x="LMARGIN", new_y="NEXT", fill=True)
 
             datas_itens, observacoes, _ = _coletar_dados_estacao(df_r_per)
+            fotos_pdf = _coletar_fotos_df(df_fotos, cod, dt_ini, dt_fim)
             pdf.set_text_color(15, 23, 42)
             fill = False
             for item_grp, sub_acao in ITENS_PADRAO:
@@ -669,6 +693,24 @@ def gerar_pdf_simples(tipo_rel, est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim
             else:
                 txt_obs = "Sem observações técnicas registradas no período."
             pdf.multi_cell(190, 5.2, limpar_latin1(txt_obs), border=1)
+
+            if fotos_pdf:
+                pdf.ln(3)
+                pdf.set_fill_color(226, 232, 240)
+                pdf.set_text_color(13, 31, 66)
+                pdf.set_font("Helvetica", "B", 9)
+                pdf.cell(0, 6.5, limpar_latin1(" Registro Fotográfico (Banco de Imagens)"), border=1, new_x="LMARGIN", new_y="NEXT", fill=True)
+                for dt_f, url_f in fotos_pdf:
+                    img_io = _extrair_drive_bytes(url_f)
+                    if img_io:
+                        if pdf.get_y() > 215:
+                            pdf.add_page()
+                        if dt_f:
+                            pdf.set_font("Helvetica", "I", 8)
+                            pdf.set_text_color(71, 85, 105)
+                            pdf.cell(0, 5, limpar_latin1(f"Data/Hora: {dt_f}"), new_x="LMARGIN", new_y="NEXT")
+                        pdf.image(img_io, w=85)
+                        pdf.ln(2)
 
         if not exibiu:
             pdf.cell(0, 8, limpar_latin1("Nenhuma estação apresentou atividade no período selecionado."), border=1, new_x="LMARGIN", new_y="NEXT", align="C")
@@ -772,7 +814,7 @@ with col_mid:
         st.download_button("📄 Baixar Word (.DOCX)", data=docx_bytes, file_name=f"{nome_arq}.docx", mime="application/vnd.openxmlformats-officedocument.wordprocessingml.document", use_container_width=True)
     with c_rel4:
         st.write("")
-        pdf_bytes = gerar_pdf_simples(tipo_rel, estacao_sel, df_respostas, df_paradas, df_atrasos, dt_ini, dt_fim, incluir_sem_ativ)
+        pdf_bytes = gerar_pdf_simples(tipo_rel, estacao_sel, df_respostas, df_paradas, df_atrasos, dt_ini, dt_fim, incluir_sem_ativ, df_fotos)
         st.download_button("📕 Baixar PDF (.PDF)", data=pdf_bytes, file_name=f"{nome_arq}.pdf", mime="application/pdf", use_container_width=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
