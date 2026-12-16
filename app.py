@@ -701,6 +701,7 @@ def gerar_pdf_simples(tipo_rel, est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim
                 txt_obs = "Sem observações técnicas registradas no período."
             pdf.multi_cell(190, 5.2, limpar_latin1(txt_obs), border=1)
 
+            fotos_pdf = _coletar_fotos_df(df_fotos, cod, dt_ini, dt_fim)
             if fotos_pdf:
                 pdf.ln(3)
                 pdf.set_fill_color(226, 232, 240)
