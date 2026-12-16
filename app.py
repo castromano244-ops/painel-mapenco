@@ -243,9 +243,9 @@ class PDFOficial(FPDF):
         self.set_xy(12, 13)
         self.set_text_color(255, 255, 255)
         self.set_font("Helvetica", "B", 11)
-        self.cell(0, 6, limpar_latin1("UFES | FEST | DEFESA CIVIL DE VITÓRIA"), ln=True, align="C")
+        self.cell(0, 6, limpar_latin1("UFES | FEST | DEFESA CIVIL DE VITÓRIA"), new_x="LMARGIN", new_y="NEXT", align="C")
         self.set_font("Helvetica", "", 9)
-        self.cell(0, 5, limpar_latin1("PROJETO MAPENCO - MONITORAMENTO DE ESTAÇÕES PLUVIOMÉTRICAS"), ln=True, align="C")
+        self.cell(0, 5, limpar_latin1("PROJETO MAPENCO - MONITORAMENTO DE ESTAÇÕES PLUVIOMÉTRICAS"), new_x="LMARGIN", new_y="NEXT", align="C")
         self.set_text_color(15, 23, 42)
         self.ln(8)
 
@@ -272,15 +272,15 @@ def gerar_pdf_simples(tipo_rel, est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim
 
     pdf.set_font("Helvetica", "B", 13)
     pdf.set_text_color(13, 31, 66)
-    pdf.cell(0, 8, limpar_latin1(tipo_rel.upper()), ln=True, align="C")
+    pdf.cell(0, 8, limpar_latin1(tipo_rel.upper()), new_x="LMARGIN", new_y="NEXT", align="C")
 
     pdf.set_fill_color(241, 245, 249)
     pdf.set_draw_color(203, 213, 225)
     pdf.set_font("Helvetica", "", 9.5)
     pdf.set_text_color(30, 41, 59)
-    pdf.cell(0, 7, limpar_latin1(f"  Período de Referência: {per_txt}   |   Escopo: {escopo_txt}"), border=1, ln=True, fill=True)
+    pdf.cell(0, 7, limpar_latin1(f"  Período de Referência: {per_txt}   |   Escopo: {escopo_txt}"), border=1, new_x="LMARGIN", new_y="NEXT", fill=True)
     pdf.set_font("Helvetica", "B", 9.5)
-    pdf.cell(0, 7, limpar_latin1(f"  Indicadores Consolidados: {tot_p} Parada(s) Registrada(s)   |   {tot_a} Atraso(s) de Transmissão"), border=1, ln=True, fill=True)
+    pdf.cell(0, 7, limpar_latin1(f"  Indicadores Consolidados: {tot_p} Parada(s) Registrada(s)   |   {tot_a} Atraso(s) de Transmissão"), border=1, new_x="LMARGIN", new_y="NEXT", fill=True)
     pdf.ln(6)
 
     if tipo_rel == "Relatório Geral":
@@ -306,7 +306,10 @@ def gerar_pdf_simples(tipo_rel, est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim
             if df_r_per.empty and qp == 0 and qa == 0 and not incluir_sem_ativ:
                 continue
             exibiu = True
-            pdf.set_fill_color(248, 250, 252) if fill else pdf.set_fill_color(255, 255, 255)
+            if fill:
+                pdf.set_fill_color(248, 250, 252)
+            else:
+                pdf.set_fill_color(255, 255, 255)
             local_curto = info["local"].split("–")[0].strip()
             vals = [info["nome"], local_curto[:34], str(qp), str(qa), f"{len(df_r_per)} visita(s)"]
             aligns = ["L", "L", "C", "C", "C"]
@@ -315,7 +318,7 @@ def gerar_pdf_simples(tipo_rel, est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim
             pdf.ln()
             fill = not fill
         if not exibiu:
-            pdf.cell(0, 8, limpar_latin1("Nenhuma estação apresentou atividade no período selecionado."), border=1, ln=True, align="C")
+            pdf.cell(0, 8, limpar_latin1("Nenhuma estação apresentou atividade no período selecionado."), border=1, new_x="LMARGIN", new_y="NEXT", align="C")
     else:
         eh_parada = "Paradas" in tipo_rel
         tipo_ev = "parada" if eh_parada else "atraso"
@@ -324,7 +327,7 @@ def gerar_pdf_simples(tipo_rel, est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim
 
         if df_f.empty:
             pdf.set_font("Helvetica", "", 10)
-            pdf.cell(0, 10, limpar_latin1("Nenhuma ocorrência registrada para os filtros selecionados."), border=1, ln=True, align="C")
+            pdf.cell(0, 10, limpar_latin1("Nenhuma ocorrência registrada para os filtros selecionados."), border=1, new_x="LMARGIN", new_y="NEXT", align="C")
         else:
             col_e = _col_estacao(df_f)
             widths = [14, 34, 34, 34, 34, 40]
@@ -334,7 +337,7 @@ def gerar_pdf_simples(tipo_rel, est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim
                 pdf.set_fill_color(226, 232, 240)
                 pdf.set_text_color(13, 31, 66)
                 pdf.set_font("Helvetica", "B", 10)
-                pdf.cell(0, 7.5, limpar_latin1(f"  {est}   -   Total de Ocorrências: {len(grupo)}"), border=1, ln=True, fill=True)
+                pdf.cell(0, 7.5, limpar_latin1(f"  {est}   -   Total de Ocorrências: {len(grupo)}"), border=1, new_x="LMARGIN", new_y="NEXT", fill=True)
 
                 pdf.set_fill_color(30, 58, 138)
                 pdf.set_text_color(255, 255, 255)
@@ -347,7 +350,10 @@ def gerar_pdf_simples(tipo_rel, est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim
                 pdf.set_text_color(15, 23, 42)
                 fill = False
                 for idx, (_, r) in enumerate(grupo.iterrows(), start=1):
-                    pdf.set_fill_color(248, 250, 252) if fill else pdf.set_fill_color(255, 255, 255)
+                    if fill:
+                pdf.set_fill_color(248, 250, 252)
+            else:
+                pdf.set_fill_color(255, 255, 255)
                     vals_ev = _extrair_linha_evento(r, tipo_ev)
                     row_cells = [str(idx)] + vals_ev[1:6]
                     for w, v in zip(widths, row_cells):
@@ -359,8 +365,8 @@ def gerar_pdf_simples(tipo_rel, est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim
     pdf.ln(8)
     pdf.set_font("Helvetica", "", 9)
     pdf.set_text_color(71, 85, 105)
-    pdf.cell(0, 5, limpar_latin1("___________________________________________________________"), ln=True, align="C")
-    pdf.cell(0, 5, limpar_latin1("Coordenação Técnica / Monitoramento Operacional - Projeto MAPENCO"), ln=True, align="C")
+    pdf.cell(0, 5, limpar_latin1("___________________________________________________________"), new_x="LMARGIN", new_y="NEXT", align="C")
+    pdf.cell(0, 5, limpar_latin1("Coordenação Técnica / Monitoramento Operacional - Projeto MAPENCO"), new_x="LMARGIN", new_y="NEXT", align="C")
 
     return bytes(pdf.output())
 
