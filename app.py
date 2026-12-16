@@ -163,12 +163,49 @@ def gerar_docx_geral(est_sel, df_resp, df_fotos, df_par, df_atr, dt_ini, dt_fim,
     buf.seek(0)
     return buf
 
+def _col_estacao(df: pd.DataFrame) -> str:
+    return next((c for c in df.columns if "estac" in c.lower() or "estaç" in c.lower()), df.columns[0])
+
+def _ordenar_cronologico(df: pd.DataFrame) -> pd.DataFrame:
+    if df.empty:
+        return df
+    col_dt = next((c for c in df.columns if "data" in c.lower() and "carimbo" not in c.lower()), None)
+    if not col_dt:
+        col_dt = next((c for c in df.columns if "data" in c.lower() or "carimbo" in c.lower()), None)
+    if not col_dt:
+        return df
+    dt_aux = pd.to_datetime(df[col_dt].astype(str).str.split().str[0], dayfirst=True, errors="coerce")
+    return df.assign(_dt_ord=dt_aux).sort_values("_dt_ord", na_position="last").drop(columns=["_dt_ord"])
+
+def _extrair_linha_evento(r: pd.Series, tipo: str) -> list:
+    if tipo == "parada":
+        est = str(r.get("Estação", r.get("Estacao", "-")))
+        d_ini = str(r.get("Data de Parada", r.iloc[2] if len(r) > 2 else "-"))
+        h_ini = str(r.get("Horário de Parada", r.get("Horario de Parada", r.iloc[3] if len(r) > 3 else "-")))
+        d_ret = str(r.get("Data de Retorno", r.iloc[4] if len(r) > 4 else "-"))
+        h_ret = str(r.get("Horário de Retorno", r.get("Horario de Retorno", r.iloc[5] if len(r) > 5 else "-")))
+        dur = str(r.get("Duracao_Minutos", r.get("Duração_Minutos", r.iloc[6] if len(r) > 6 else "-")))
+        if dur not in ("-", "", "nan", "None"):
+            dur = f"{dur} min"
+        return [est, d_ini, h_ini, d_ret, h_ret, dur]
+    else:
+        est = str(r.get("Estacao", r.get("Estação", r.iloc[0] if len(r) > 0 else "-")))
+        dt = str(r.get("Data", r.iloc[1] if len(r) > 1 else "-"))
+        h_ult = str(r.get("Hora_Ultima_Lei", r.iloc[2] if len(r) > 2 else "-"))
+        h_ret = str(r.get("Hora_Retorno", r.iloc[3] if len(r) > 3 else "-"))
+        mins = str(r.get("Minutos_Atraso", r.iloc[4] if len(r) > 4 else "-"))
+        if mins not in ("-", "", "nan", "None"):
+            mins = f"{mins} min"
+        sem = str(r.get("Semana_Mes", r.iloc[5] if len(r) > 5 else "-"))
+        return [est, dt, h_ult, h_ret, mins, sem]
+
 def gerar_docx_lista(titulo, est_sel, df_alvo, df_outro, dt_ini, dt_fim, tipo):
     doc = Document()
-    df_f = filtrar_por_estacao(filtrar_por_data(df_alvo, dt_ini, dt_fim), est_sel)
+    df_f = _ordenar_cronologico(filtrar_por_estacao(filtrar_por_data(df_alvo, dt_ini, dt_fim), est_sel))
     tot_outro = len(filtrar_por_estacao(filtrar_por_data(df_outro, dt_ini, dt_fim), est_sel))
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
+    p.add_run("UNIVERSIDADE FEDERAL DO ESPÍRITO SANTO (UFES) | FEST | DEFESA CIVIL DE VITÓRIA\nPROJETO MAPENCO — MONITORAMENTO DE ESTAÇÕES PLUVIOMÉTRICAS\n\n").bold = True
     p.add_run(f"{titulo}\n").bold = True
     p.add_run(f"PERÍODO: {dt_ini.strftime('%d/%m/%Y')} A {dt_fim.strftime('%d/%m/%Y')}\n")
     lbl = f"Total de Paradas: {len(df_f)} | Total de Atrasos: {tot_outro}" if tipo == "parada" else f"Total de Atrasos: {len(df_f)} | Total de Paradas: {tot_outro}"
@@ -176,41 +213,91 @@ def gerar_docx_lista(titulo, est_sel, df_alvo, df_outro, dt_ini, dt_fim, tipo):
     if df_f.empty:
         doc.add_paragraph("\nSem registros no período selecionado.")
     else:
-        for est, grupo in df_f.groupby(df_f.columns[0]):
+        col_e = _col_estacao(df_f)
+        for est, grupo in df_f.groupby(col_e, sort=True):
             doc.add_heading(f"{est} — Total: {len(grupo)}", level=2)
-            t = doc.add_table(rows=1, cols=5)
+            t = doc.add_table(rows=1, cols=6)
             t.style = "Table Grid"
-            hs = ["Nº", "Data Parada", "Hora Parada", "Data Retorno", "Hora Retorno"] if tipo == "parada" else ["Nº", "Data", "Última Leitura", "Retorno", "Atraso (min)"]
+            hs = ["Nº", "Data Parada", "Hora Parada", "Data Retorno", "Hora Retorno", "Duração"] if tipo == "parada" else ["Nº", "Data", "Última Leitura", "Retorno", "Atraso", "Semana"]
             for i, h in enumerate(hs):
                 t.rows[0].cells[i].text = h
             for idx, (_, r) in enumerate(grupo.iterrows(), start=1):
                 c = t.add_row().cells
-                vals = list(r.values)
+                vals = _extrair_linha_evento(r, tipo)
                 c[0].text = str(idx)
-                for j in range(1, 5):
-                    c[j].text = str(vals[j]) if len(vals) > j else "-"
+                for j in range(1, 6):
+                    c[j].text = vals[j]
     buf = io.BytesIO()
     doc.save(buf)
     buf.seek(0)
     return buf
 
 def limpar_latin1(txt: str) -> str:
-    return str(txt).encode("latin-1", "replace").decode("latin-1")
+    s_txt = str(txt).replace("—", "-").replace("–", "-").replace("•", "-")
+    return s_txt.encode("latin-1", "replace").decode("latin-1")
+
+class PDFOficial(FPDF):
+    def header(self):
+        self.set_fill_color(13, 31, 66)
+        self.rect(10, 10, 190, 22, "F")
+        self.set_xy(12, 13)
+        self.set_text_color(255, 255, 255)
+        self.set_font("Helvetica", "B", 11)
+        self.cell(0, 6, limpar_latin1("UFES | FEST | DEFESA CIVIL DE VITÓRIA"), ln=True, align="C")
+        self.set_font("Helvetica", "", 9)
+        self.cell(0, 5, limpar_latin1("PROJETO MAPENCO - MONITORAMENTO DE ESTAÇÕES PLUVIOMÉTRICAS"), ln=True, align="C")
+        self.set_text_color(15, 23, 42)
+        self.ln(8)
+
+    def footer(self):
+        self.set_y(-15)
+        self.set_draw_color(203, 213, 225)
+        self.line(10, self.get_y(), 200, self.get_y())
+        self.set_font("Helvetica", "I", 8)
+        self.set_text_color(100, 116, 139)
+        emissao = datetime.now().strftime("%d/%m/%Y às %H:%M")
+        self.cell(120, 8, limpar_latin1(f"Documento gerado oficialmente pelo Sistema MAPENCO em {emissao}"), align="L")
+        self.cell(70, 8, limpar_latin1(f"Página {self.page_no()}/{{nb}}"), align="R")
 
 def gerar_pdf_simples(tipo_rel, est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim, incluir_sem_ativ):
-    pdf = FPDF()
-    pdf.set_auto_page_break(auto=True, margin=15)
+    pdf = PDFOficial(orientation="P", unit="mm", format="A4")
+    pdf.alias_nb_pages()
+    pdf.set_auto_page_break(auto=True, margin=20)
     pdf.add_page()
-    pdf.set_font("Helvetica", "B", 12)
-    per_txt = f"{dt_ini.strftime('%d/%m/%Y')} A {dt_fim.strftime('%d/%m/%Y')}"
+
+    per_txt = f"{dt_ini.strftime('%d/%m/%Y')} a {dt_fim.strftime('%d/%m/%Y')}"
+    escopo_txt = "Todas as Estações (EP01 a EP10)" if est_sel == "Todos" else ESPEC_ESTACOES.get(est_sel, {}).get("nome", est_sel)
     tot_p = len(filtrar_por_estacao(filtrar_por_data(df_par, dt_ini, dt_fim), est_sel))
     tot_a = len(filtrar_por_estacao(filtrar_por_data(df_atr, dt_ini, dt_fim), est_sel))
-    pdf.cell(0, 8, limpar_latin1(f"{tipo_rel.upper()} — MAPENCO"), ln=True, align="C")
-    pdf.set_font("Helvetica", "", 10)
-    pdf.cell(0, 6, limpar_latin1(f"PERÍODO: {per_txt} | Paradas: {tot_p} | Atrasos: {tot_a}"), ln=True, align="C")
-    pdf.ln(4)
+
+    pdf.set_font("Helvetica", "B", 13)
+    pdf.set_text_color(13, 31, 66)
+    pdf.cell(0, 8, limpar_latin1(tipo_rel.upper()), ln=True, align="C")
+
+    pdf.set_fill_color(241, 245, 249)
+    pdf.set_draw_color(203, 213, 225)
+    pdf.set_font("Helvetica", "", 9.5)
+    pdf.set_text_color(30, 41, 59)
+    pdf.cell(0, 7, limpar_latin1(f"  Período de Referência: {per_txt}   |   Escopo: {escopo_txt}"), border=1, ln=True, fill=True)
+    pdf.set_font("Helvetica", "B", 9.5)
+    pdf.cell(0, 7, limpar_latin1(f"  Indicadores Consolidados: {tot_p} Parada(s) Registrada(s)   |   {tot_a} Atraso(s) de Transmissão"), border=1, ln=True, fill=True)
+    pdf.ln(6)
+
     if tipo_rel == "Relatório Geral":
         codigos = list(ESPEC_ESTACOES.keys()) if est_sel == "Todos" else [est_sel]
+        widths = [48, 62, 24, 24, 32]
+        headers = ["Estação", "Localização", "Paradas", "Atrasos", "Manutenções"]
+        pdf.set_fill_color(30, 58, 138)
+        pdf.set_text_color(255, 255, 255)
+        pdf.set_font("Helvetica", "B", 9)
+        for w, h in zip(widths, headers):
+            pdf.cell(w, 7, limpar_latin1(h), border=1, align="C", fill=True)
+        pdf.ln()
+
+        pdf.set_font("Helvetica", "", 8.5)
+        pdf.set_text_color(15, 23, 42)
+        fill = False
+        exibiu = False
         for cod in codigos:
             info = ESPEC_ESTACOES[cod]
             df_r_per = filtrar_por_estacao(filtrar_por_data(df_resp, dt_ini, dt_fim), cod)
@@ -218,26 +305,63 @@ def gerar_pdf_simples(tipo_rel, est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim
             qa = contar_ocorrencias(df_atr, cod, dt_ini, dt_fim)
             if df_r_per.empty and qp == 0 and qa == 0 and not incluir_sem_ativ:
                 continue
-            pdf.set_font("Helvetica", "B", 10)
-            pdf.cell(0, 6, limpar_latin1(f"{info['nome']} — Paradas: {qp} | Atrasos: {qa}"), ln=True)
-            pdf.set_font("Helvetica", "", 9)
-            if df_r_per.empty and qp == 0 and qa == 0:
-                pdf.cell(0, 5, limpar_latin1("Sem atividade registrada no período."), ln=True)
-            else:
-                pdf.cell(0, 5, limpar_latin1(f"Registros de manutenção: {len(df_r_per)}"), ln=True)
-            pdf.ln(2)
+            exibiu = True
+            pdf.set_fill_color(248, 250, 252) if fill else pdf.set_fill_color(255, 255, 255)
+            local_curto = info["local"].split("–")[0].strip()
+            vals = [info["nome"], local_curto[:34], str(qp), str(qa), f"{len(df_r_per)} visita(s)"]
+            aligns = ["L", "L", "C", "C", "C"]
+            for w, v, al in zip(widths, vals, aligns):
+                pdf.cell(w, 6.5, limpar_latin1(v), border=1, align=al, fill=True)
+            pdf.ln()
+            fill = not fill
+        if not exibiu:
+            pdf.cell(0, 8, limpar_latin1("Nenhuma estação apresentou atividade no período selecionado."), border=1, ln=True, align="C")
     else:
-        df_f = filtrar_por_estacao(filtrar_por_data(df_par if "Paradas" in tipo_rel else df_atr, dt_ini, dt_fim), est_sel)
+        eh_parada = "Paradas" in tipo_rel
+        tipo_ev = "parada" if eh_parada else "atraso"
+        df_base = df_par if eh_parada else df_atr
+        df_f = _ordenar_cronologico(filtrar_por_estacao(filtrar_por_data(df_base, dt_ini, dt_fim), est_sel))
+
         if df_f.empty:
-            pdf.cell(0, 6, limpar_latin1("Sem ocorrências no período."), ln=True)
+            pdf.set_font("Helvetica", "", 10)
+            pdf.cell(0, 10, limpar_latin1("Nenhuma ocorrência registrada para os filtros selecionados."), border=1, ln=True, align="C")
         else:
-            for est, grupo in df_f.groupby(df_f.columns[0]):
+            col_e = _col_estacao(df_f)
+            widths = [14, 34, 34, 34, 34, 40]
+            headers = ["Nº", "Data Parada", "Hora Parada", "Data Retorno", "Hora Retorno", "Duração Total"] if eh_parada else ["Nº", "Data", "Última Leitura", "Hora Retorno", "Atraso (min)", "Semana/Mês"]
+
+            for est, grupo in df_f.groupby(col_e, sort=True):
+                pdf.set_fill_color(226, 232, 240)
+                pdf.set_text_color(13, 31, 66)
                 pdf.set_font("Helvetica", "B", 10)
-                pdf.cell(0, 6, limpar_latin1(f"{est} — Total: {len(grupo)}"), ln=True)
-                pdf.set_font("Helvetica", "", 9)
-                for _, r in grupo.iterrows():
-                    pdf.cell(0, 5, limpar_latin1(" | ".join(str(x) for x in list(r.values)[:5])), ln=True)
-                pdf.ln(2)
+                pdf.cell(0, 7.5, limpar_latin1(f"  {est}   -   Total de Ocorrências: {len(grupo)}"), border=1, ln=True, fill=True)
+
+                pdf.set_fill_color(30, 58, 138)
+                pdf.set_text_color(255, 255, 255)
+                pdf.set_font("Helvetica", "B", 8.5)
+                for w, h in zip(widths, headers):
+                    pdf.cell(w, 7, limpar_latin1(h), border=1, align="C", fill=True)
+                pdf.ln()
+
+                pdf.set_font("Helvetica", "", 8.5)
+                pdf.set_text_color(15, 23, 42)
+                fill = False
+                for idx, (_, r) in enumerate(grupo.iterrows(), start=1):
+                    pdf.set_fill_color(248, 250, 252) if fill else pdf.set_fill_color(255, 255, 255)
+                    vals_ev = _extrair_linha_evento(r, tipo_ev)
+                    row_cells = [str(idx)] + vals_ev[1:6]
+                    for w, v in zip(widths, row_cells):
+                        pdf.cell(w, 6.5, limpar_latin1(v), border=1, align="C", fill=True)
+                    pdf.ln()
+                    fill = not fill
+                pdf.ln(5)
+
+    pdf.ln(8)
+    pdf.set_font("Helvetica", "", 9)
+    pdf.set_text_color(71, 85, 105)
+    pdf.cell(0, 5, limpar_latin1("___________________________________________________________"), ln=True, align="C")
+    pdf.cell(0, 5, limpar_latin1("Coordenação Técnica / Monitoramento Operacional - Projeto MAPENCO"), ln=True, align="C")
+
     return bytes(pdf.output())
 
 df_agenda = load_sheet_tab("Agenda")
