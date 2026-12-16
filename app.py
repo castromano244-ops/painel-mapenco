@@ -199,7 +199,8 @@ def _col_estacao(df: pd.DataFrame) -> str:
 def _parse_data_flex(serie) -> pd.Series:
     if isinstance(serie, pd.DataFrame):
         serie = serie.iloc[:, 0]
-    s_clean = serie.astype(str).str.strip().str.split().str[0]
+    vals = [str(x).strip().split()[0] if str(x).strip() and str(x).lower() not in ("nan", "none", "nat") else "" for x in serie.tolist()]
+    s_clean = pd.Series(vals, index=serie.index)
     dt_iso = pd.to_datetime(s_clean, format="%Y-%m-%d", errors="coerce")
     dt_br = pd.to_datetime(s_clean, format="%d/%m/%Y", errors="coerce")
     dt_gen = pd.to_datetime(s_clean, dayfirst=True, errors="coerce")
@@ -673,7 +674,6 @@ def gerar_pdf_simples(tipo_rel, est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim
             pdf.cell(65, 6.5, limpar_latin1("Data / Hora"), border=1, align="C", new_x="LMARGIN", new_y="NEXT", fill=True)
 
             datas_itens, observacoes, _ = _coletar_dados_estacao(df_r_per)
-            fotos_pdf = _coletar_fotos_df(df_fotos, cod, dt_ini, dt_fim)
             pdf.set_text_color(15, 23, 42)
             fill = False
             for item_grp, sub_acao in ITENS_PADRAO:
