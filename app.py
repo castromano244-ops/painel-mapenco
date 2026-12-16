@@ -198,21 +198,23 @@ def _col_estacao(df: pd.DataFrame) -> str:
 
 def _parse_data_flex(serie: pd.Series) -> pd.Series:
     s_clean = serie.astype(str).str.strip().str.split().str[0]
-    dt1 = pd.to_datetime(s_clean, format="%d/%m/%Y", errors="coerce")
-    mask_na = dt1.isna()
-    if mask_na.any():
-        dt2 = pd.to_datetime(s_clean[mask_na], dayfirst=True, errors="coerce")
-        dt1 = dt1.fillna(dt2)
-    return dt1
+    # Tenta ISO (YYYY-MM-DD) primeiro para evitar inversao de mes/dia, depois BR (DD/MM/YYYY)
+    dt_iso = pd.to_datetime(s_clean, format="%Y-%m-%d", errors="coerce")
+    dt_br = pd.to_datetime(s_clean, format="%d/%m/%Y", errors="coerce")
+    dt_gen = pd.to_datetime(s_clean, dayfirst=True, errors="coerce")
+    return dt_iso.fillna(dt_br).fillna(dt_gen)
 
 def filtrar_por_data(df: pd.DataFrame, dt_ini, dt_fim) -> pd.DataFrame:
     if df is None or df.empty:
         return pd.DataFrame() if df is None else df
-    # Prioriza data da manutencao/visita, mas se estiver vazia na linha usa o Carimbo de data/hora
-    cols_vis = [c for c in df.columns if "data" in c.lower() and "carimbo" not in c.lower()]
-    cols_car = [c for c in df.columns if "carimbo" in c.lower()]
+    # Varre todas as colunas que tenham "data" ou "carimbo" no nome, ou as 4 primeiras colunas
+    cols_cand = [c for c in df.columns if "data" in c.lower() or "carimbo" in c.lower()]
+    if not cols_cand:
+        cols_cand = list(df.columns[:4])
+    # Prioriza colunas que NAO sejam "Carimbo", mas preenche falhas com "Carimbo"
+    cols_ord = [c for c in cols_cand if "carimbo" not in c.lower()] + [c for c in cols_cand if "carimbo" in c.lower()]
     dt_final = pd.Series(pd.NaT, index=df.index)
-    for col in cols_vis + cols_car:
+    for col in cols_ord:
         dt_ser = _parse_data_flex(df[col])
         dt_final = dt_final.fillna(dt_ser)
     if dt_final.notna().sum() > 0:
@@ -223,9 +225,14 @@ def filtrar_por_data(df: pd.DataFrame, dt_ini, dt_fim) -> pd.DataFrame:
 def filtrar_por_estacao(df: pd.DataFrame, est_sel: str) -> pd.DataFrame:
     if df is None or df.empty or est_sel == "Todos":
         return pd.DataFrame() if df is None else df
-    col_e = _col_estacao(df)
     cod = est_sel.split("-")[0].strip().upper()
-    return df[df[col_e].astype(str).str.upper().str.contains(cod, na=False)].copy()
+    # Aceita tanto "EP05" quanto "EP5" em qualquer coluna de identificacao
+    cod_alt = cod.replace("EP0", "EP") if cod.startswith("EP0") else cod
+    padrao = rf"\b(?:{cod}|{cod_alt})\b"
+    mask = pd.Series(False, index=df.index)
+    for c in df.columns[:5]:
+        mask = mask | df[c].astype(str).str.upper().str.contains(padrao, regex=True, na=False)
+    return df[mask].copy()
 
 def contar_ocorrencias(df: pd.DataFrame, cod_est: str, dt_ini, dt_fim) -> int:
     return len(filtrar_por_estacao(filtrar_por_data(df, dt_ini, dt_fim), cod_est))
