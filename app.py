@@ -366,7 +366,7 @@ def _coletar_dados_estacao(df_r_per: pd.DataFrame):
 
     return datas_itens, observacoes, fotos
 
-def gerar_docx_geral(est_sel, df_resp, df_par, df_atr, dt_ini, dt_fim, incluir_sem_ativ):
+def gerar_docx_geral(est_sel, df_resp, df_fotos, df_par, df_atr, dt_ini, dt_fim, incluir_sem_ativ):
     doc = Document()
     codigos = list(ESPEC_ESTACOES.keys()) if est_sel == "Todos" else [est_sel.split("-")[0].strip()]
     primeiro = True
